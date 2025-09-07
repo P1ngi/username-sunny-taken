@@ -3,24 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sunny's Portfolio</title>
+    <title>Sunny's Vinyl</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="container">
-        <div class="content">
-            <h1>Username Sunny Taken</h1>
-            <div class="links">
-                <a href="#about">About</a>
-                <a href="#work">Work</a>
-                <a href="#contact">Contact</a>
+        <div class="hero">
+            <div class="vinyl-display">
+                <div class="vinyl-box">
+                    <img src="vynel.png" alt="Vinyl" class="large-vinyl">
+                    <!-- Overlayed UI: curved progress and floating play button -->
+                    <div class="vinyl-ui">
+                        <svg class="progress-arc" viewBox="0 0 300 300" aria-hidden="true">
+                            <!-- right-side arc of a large circle centered in the SVG -->
+                            <path id="arcPath" d="M150 10 A140 140 0 0 1 150 290" />
+                        </svg>
+                        <button id="play-music" class="floating-play" aria-label="Play or Pause">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div class="social-links">
-                <a href="#" class="social-icon">GitHub</a>
-                <a href="#" class="social-icon">LinkedIn</a>
-                <a href="#" class="social-icon">Twitter</a>
-            </div>
-        </div>
+            <div class="content-wrapper">
+                <div class="profile-section">
+                    <img src="https://via.placeholder.com/100" alt="Profile Picture" class="profile-pic">
+                    <div class="profile-info">
+                        <h1>Username Sunny Taken</h1>
+                        <p class="followers">1.2k followers</p>
+                    </div>
+                </div>
+
+                <div class="main-content">
+
+                    <!-- About Section -->
+                    <div class="about-section">
+                        <h2>about me</h2>
+                        <p>Hi! I'm Sunny. I love music, art, and creating digital experiences. This is my personal space where I share my work and thoughts.</p>
+                        
+                        <div class="fun-fact">
+                            <h3>little fun fact</h3>
+                            <p>I've been collecting vinyl records since I was 15 years old. Each one tells a story!</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Access -->
+                    <div class="quick-access">
+                        <h2>quick access</h2>
+                        <ul>
+                            <li><a href="#"><i class="fas fa-users"></i> team site</a></li>
+                            <li><a href="#"><i class="fas fa-palette"></i> my insta (art)</a></li>
+                            <li><a href="#"><i class="fab fa-youtube"></i> youtube</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+        </div> <!-- Close hero -->
     </div>
+
+    <audio id="background-music" loop>
+        <source src="First Rain - Tokiwave トキ波 Royalty Free Music RFM - NCM No Copyright Music LoFi @RFMNCM.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    <script>
+        const audio = document.getElementById('background-music');
+        const playBtn = document.getElementById('play-music');
+        const largeVinyl = document.querySelector('.large-vinyl');
+        const arcPath = document.getElementById('arcPath');
+        let isPlaying = false;
+
+        // Prepare SVG arc stroke for progress animation
+        let arcLen = 0;
+        function initArc() {
+            if (!arcPath) return;
+            arcLen = arcPath.getTotalLength();
+            arcPath.style.strokeDasharray = `${arcLen}`;
+            arcPath.style.strokeDashoffset = `${arcLen}`; // start empty
+        }
+        initArc();
+
+        // Toggle play/pause
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                largeVinyl.classList.remove('playing');
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            } else {
+                audio.play().catch(e => console.log('Playback failed:', e));
+                largeVinyl.classList.add('playing');
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // Update curved arc progress
+        audio.addEventListener('timeupdate', () => {
+            if (!audio.duration || !arcPath) return;
+            const ratio = Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+            const offset = arcLen * (1 - ratio);
+            arcPath.style.strokeDashoffset = `${offset}`;
+        });
+
+        // Reset UI when audio ends
+        audio.addEventListener('ended', () => {
+            largeVinyl.classList.remove('playing');
+            playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            isPlaying = false;
+            arcPath && (arcPath.style.strokeDashoffset = `${arcLen}`);
+        });
+    </script>
 </body>
 </html>
